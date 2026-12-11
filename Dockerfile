@@ -1,7 +1,7 @@
-# syntax=docker/dockerfile:1@sha256:ecfaec9ed6d810b56388c508f4121597bfbba70d41a6dfeee4d8cad5f295fc32
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # --- Stage 1: fetch the fbc binary for the TARGET arch (runs on the build host) ---
-FROM --platform=$BUILDPLATFORM bellsoft/alpaquita-linux-base@sha256:b2a795bdfbf97bc2bef7bc32f1076440e0c9a4ee46ffc7c7ec3832483a3cd0fc AS fbc
+FROM --platform=$BUILDPLATFORM bellsoft/alpaquita-linux-base@sha256:40bbef4bb02519a1f8065886c2edac21d862cca45edfb9fa90fbb53944e436b0 AS fbc
 ARG FBC_VERSION=v1.4.5
 ARG TARGETARCH
 RUN apk add --no-cache ca-certificates curl unzip \
@@ -11,7 +11,7 @@ RUN apk add --no-cache ca-certificates curl unzip \
  && chmod +x /opt/fbc
 
 # --- Stage 2: cross-compile the Go server (runs on the build host) ---
-FROM --platform=$BUILDPLATFORM bellsoft/alpaquita-linux-go@sha256:f130131d2302b0b08c989ba1e8a43e115a5a98fa6f2339b10676564b0db17e69 AS build
+FROM --platform=$BUILDPLATFORM bellsoft/alpaquita-linux-go@sha256:27eb8b9c686bc54a26324a8b2cc6a9b4a951fea7b0c72ff5a93fb50053240d44 AS build
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
@@ -21,7 +21,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" go build -o /out/fb2cng-web .
 
 # --- Stage 3: hardened runtime (per-arch image, COPY only) ---
-FROM bellsoft/hardened-base@sha256:1f03f94eb77af9ccadaaaf0c800f969b49cfd2cee7dc6517ed84e4f63d4a960c
+FROM bellsoft/hardened-base@sha256:cc0671618f3110730487394a7ed75bdc2c3207d9c627015a48093155314915e2
 COPY --from=fbc /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=fbc /opt/fbc /usr/local/bin/fbc
 COPY --from=build /out/fb2cng-web /usr/local/bin/fb2cng-web
