@@ -49,12 +49,14 @@ jobs:
           gh pr create --base main --head "$BR" \
             --title "chore: bump fbc to ${FBC_VER}" \
             --body "Automated fbc bump to ${FBC_VER}. FBC_VERSION-only change; no VERSION bump owed."
+          # Enable auto-merge BEFORE posting the status: GitHub rejects it on a PR
+          # that is already mergeable ("clean status").
+          gh pr merge "$BR" --auto --squash --delete-branch
           SHA="$(git rev-parse HEAD)"
           gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
             -f state=success \
             -f context=version-bump \
             -f description="FBC_VERSION-only change; no VERSION bump owed"
-          gh pr merge "$BR" --auto --squash --delete-branch
 
       - id: ver
         if: steps.check.outputs.changed == 'true'
